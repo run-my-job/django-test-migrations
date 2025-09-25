@@ -1,11 +1,5 @@
----
 name: test
-'on':
-  push:
-    branches:
-      - master
-  pull_request:
-  workflow_dispatch:
+'on': push
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.run_id }}
@@ -16,9 +10,10 @@ permissions:
 
 jobs:
   build:
-    runs-on: ubuntu-latest
+    runs-on: puzl-ubuntu-latest
     env:
-      DJANGO_DATABASE_ENGINE: "${{ matrix.env.DJANGO_DATABASE_ENGINE || 'django.db.backends.sqlite3' }}"
+      DJANGO_DATABASE_ENGINE: "${{ matrix.env.DJANGO_DATABASE_ENGINE || 'django.db.backends.sqlite3'
+        }}"
       DJANGO_DATABASE_USER: django
       DJANGO_DATABASE_PASSWORD: passwd123
       DJANGO_DATABASE_NAME: db
@@ -113,7 +108,8 @@ jobs:
             --timeout=30 \
             --strict
 
-      - name: "Run checks for python ${{ matrix.python-version }} and django ${{ matrix.django-version }}"
+      - name: "Run checks for python ${{ matrix.python-version }} and django ${{ matrix.django-version
+          }}"
         run: make test
 
       - name: >-
@@ -133,8 +129,7 @@ jobs:
       - name: Upload coverage to Codecov
         uses: codecov/codecov-action@v5
         with:
-          files:
-            ./coverage.xml
+          files: ./coverage.xml
 
       - name: Stop docker-compose services
         if: ${{ always() && matrix.docker-compose-services }}
